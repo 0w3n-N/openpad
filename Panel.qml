@@ -45,7 +45,7 @@ Panel {
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property color urgent: bar ? bar.urgent : Color.urgent
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
-  readonly property color barIconColor: live ? Color.accent : (st.running ? barForeground : Qt.darker(barForeground, 1.55))
+  readonly property color barIconColor: live ? Color.accent : (st.running ? barForeground : Qt.darker(barForeground, 1.12))
 
   // Rows the keyboard cursor walks, top to bottom.
   readonly property var rows: st.running ? ["open", "sync", "invite", "annotate", "mirror", "setup"] : ["start", "sync", "invite", "annotate", "mirror", "setup"]
