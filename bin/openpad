@@ -5,6 +5,15 @@ import sys
 # Never write __pycache__ into the plugin folder: Omarchy hot-reloads a plugin
 # whenever a file in its folder changes.
 sys.dont_write_bytecode = True
+
+# If invoked via a version-manager python3 (e.g. mise/pyenv), fall back to
+# system /usr/bin/python3 on Linux so system python-gobject (gi) is visible.
+if sys.platform.startswith("linux") and sys.executable != "/usr/bin/python3" and os.path.exists("/usr/bin/python3"):
+    try:
+        import gi  # noqa: F401
+    except ImportError:
+        os.execv("/usr/bin/python3", ["/usr/bin/python3", "-B", *sys.argv])
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 
 from openpad.cli import main  # noqa: E402

@@ -52,6 +52,8 @@ targets:
         NSLocalNetworkUsageDescription: OpenPad syncs your notebooks with the computer you connect it to, and shows the open notebook there live.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+          # Tailscale CGNAT (100.64.0.0/10) is not treated as local by iOS ATS for ws://.
+          NSAllowsArbitraryLoads: true
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: false
 schemes:
