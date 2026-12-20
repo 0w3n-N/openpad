@@ -1560,7 +1560,7 @@ class Handler(BaseHTTPRequestHandler):
 
 # --------------------------------------------------------------------------- Network helpers
 
-SKIP_IFACES = re.compile(r"^(lo|tun|tap|wg|proton|tailscale|docker|br-|veth|virbr|utun|llw|awdl|bridge|zt|anpi|ap\d)")
+SKIP_IFACES = re.compile(r"^(lo|tun|tap|wg|proton|docker|br-|veth|virbr|utun|llw|awdl|bridge|zt|anpi|ap\d)")
 # Windows interface aliases (e.g. "Wi-Fi", "Ethernet", "ProtonVPN", "vEthernet (WSL)").
 SKIP_WINDOWS_IFACES = re.compile(r"vpn|tap|tun|wireguard|tailscale|zerotier|vethernet|virtualbox|vmware|"
                                  r"hyper-v|wsl|loopback|bluetooth|npcap", re.I)
@@ -1629,12 +1629,14 @@ def _lan_addresses():
     else:
         found = _posix_interfaces()
 
+    tailscale_net = ipaddress.ip_network("100.64.0.0/10")
+
     def private(ip):
         try:
             a = ipaddress.ip_address(ip)
         except ValueError:
             return False
-        return a.version == 4 and a.is_private and not a.is_loopback and not a.is_link_local
+        return a.version == 4 and (a.is_private or a in tailscale_net) and not a.is_loopback and not a.is_link_local
 
     good = [(n, ip) for n, ip in found if private(ip) and not SKIP_IFACES.match(n)]
     good.sort(key=lambda x: (not x[1].startswith("192.168."), not re.match(r"^(wl|en|eth|wi-fi)", x[0])))
